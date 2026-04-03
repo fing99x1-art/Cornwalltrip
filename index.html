@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cornwall Road Trip · April 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1a1a;--ink2:#444;--ink3:#888;
+  --paper:#faf9f7;--card:#fff;
+  --rule:#e8e4de;
+  --accent:#1d4b5e;--accent2:#2d7d8a;--gold:#b8893a;--gold2:#e8c880;
+  --red:#8b2020;
+  --r:14px;--rs:8px;
+}
+body{font-family:'Outfit',sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;min-height:100vh}
+
+/* HERO */
+.hero{
+  background:var(--accent);
+  background-image:linear-gradient(135deg,#0e2e3a 0%,#1d4b5e 50%,#2d7d8a 100%);
+  color:#fff;padding:64px 40px 0;position:relative;overflow:hidden
+}
+.hero-wave{position:absolute;bottom:0;left:0;right:0;height:60px}
+.hero-wave svg{width:100%;height:100%;display:block}
+.hero-inner{max-width:1000px;margin:0 auto}
+.hero-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold2);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.hero-eyebrow::before{content:'';width:28px;height:1px;background:var(--gold2)}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(42px,7vw,80px);font-weight:600;line-height:1.05;margin-bottom:8px}
+.hero h1 em{color:var(--gold2);font-style:italic}
+.hero-sub{font-size:15px;font-weight:300;color:rgba(255,255,255,.6);margin-bottom:40px;letter-spacing:.5px}
+.hero-meta{display:flex;gap:0;margin-bottom:0;border-top:1px solid rgba(255,255,255,.12);padding-top:28px}
+.hero-meta-item{flex:1;padding:0 24px 32px;border-right:1px solid rgba(255,255,255,.1)}
+.hero-meta-item:first-child{padding-left:0}
+.hero-meta-item:last-child{border-right:none}
+.hm-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px;font-family:'DM Mono',monospace}
+.hm-val{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:#fff}
+.hm-val small{font-size:14px;font-family:'Outfit',sans-serif;font-weight:300;color:rgba(255,255,255,.5);margin-left:4px}
+
+/* NAV */
+.nav-wrap{background:#fff;border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:100}
+.nav{max-width:1000px;margin:0 auto;padding:0 40px;display:flex;gap:0;overflow-x:auto}
+.nav a{display:block;padding:16px 20px;font-size:13px;font-weight:500;color:var(--ink3);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s}
+.nav a:hover{color:var(--accent);border-bottom-color:var(--accent2)}
+.nav a.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* MAIN */
+.main{max-width:1000px;margin:0 auto;padding:48px 40px 80px}
+
+/* SECTION */
+.section{margin-bottom:64px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:28px}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;color:var(--accent)}
+.sec-line{flex:1;height:1px;background:var(--rule)}
+.sec-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--ink3);text-transform:uppercase}
+
+/* DAY CARDS — no image, gradient header */
+.day-grid{display:grid;grid-template-columns:1fr;gap:24px}
+.day-card{background:var(--card);border-radius:var(--r);border:1px solid var(--rule);overflow:hidden}
+
+.day-header-bar{
+  position:relative;
+  padding:24px 28px 22px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+  border-bottom:1px solid var(--rule);
+  overflow:hidden;
+}
+.day-header-bar::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
+  opacity:.07;
+}
+.day-header-bar::after{
+  content:'';position:absolute;
+  right:-20px;top:-30px;
+  width:140px;height:140px;border-radius:50%;
+  border:1px solid var(--accent);
+  opacity:.08;
+}
+.day-header-left{position:relative;z-index:1}
+.day-num-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent2);text-transform:uppercase;margin-bottom:5px;opacity:.8}
+.day-title-big{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--accent);line-height:1.2}
+.day-subtitle{font-size:12px;color:var(--ink3);margin-top:4px;font-weight:300;font-family:'DM Mono',monospace;letter-spacing:.3px}
+.day-drive-badge{position:relative;z-index:1;background:var(--accent);color:rgba(255,255,255,.85);font-size:11px;padding:6px 14px;border-radius:20px;font-family:'DM Mono',monospace;white-space:nowrap;flex-shrink:0}
+
+/* TIMELINE */
+.timeline{padding:8px 0 4px}
+.tl-item{display:grid;grid-template-columns:72px 1px 1fr;gap:0 16px;padding:0 24px}
+.tl-time{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink3);padding-top:18px;text-align:right}
+.tl-spine{display:flex;flex-direction:column;align-items:center}
+.tl-dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--accent2);background:#fff;margin-top:20px;flex-shrink:0;position:relative;z-index:1}
+.tl-line{flex:1;width:1px;background:var(--rule);min-height:16px}
+.tl-item:last-child .tl-line{display:none}
+.tl-body{padding:14px 0 16px}
+.tl-name{font-size:14px;font-weight:500;margin-bottom:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tl-name a{color:var(--accent);text-decoration:none;transition:color .15s}
+.tl-name a:hover{color:var(--accent2);text-decoration:underline}
+.gmap-btn{display:inline-flex;align-items:center;gap:4px;font-size:10px;background:var(--accent);color:#fff;padding:2px 8px;border-radius:10px;text-decoration:none;font-family:'DM Mono',monospace;letter-spacing:.5px;transition:background .15s}
+.gmap-btn:hover{background:var(--accent2)}
+.tl-desc{font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:6px}
+
+/* ALERTS */
+.alert{display:flex;align-items:flex-start;gap:7px;padding:7px 11px;border-radius:var(--rs);font-size:12px;font-weight:400;line-height:1.5;margin-top:6px;max-width:100%}
+.alert-warn{background:#fff8e6;color:#7a5000;border:1px solid #f0d070}
+.alert-info{background:#e6f2f7;color:#1a5060;border:1px solid #a0cfd8}
+.alert-tip{background:#edf7ed;color:#1a5020;border:1px solid #90cc90}
+.alert-icon{flex-shrink:0;font-size:13px}
+
+/* TIDE */
+.tide-card{background:linear-gradient(135deg,#e8f4f8,#d8ecf4);border:1px solid #a8d0dc;border-radius:var(--r);padding:18px 20px;margin-top:10px}
+.tide-head{font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;font-family:'DM Mono',monospace}
+.tide-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tide-chip{font-family:'DM Mono',monospace;font-size:11px;padding:5px 11px;border-radius:6px}
+.t-low{background:#c8e8f4;color:#0d3d50;border:1px solid #90c0d0}
+.t-high{background:#0d3d50;color:#a8d8e8}
+.tide-note{font-size:12px;color:#155060;line-height:1.6}
+.tide-note a{color:var(--accent2)}
+
+/* MAP */
+.map-box{border-radius:var(--r);overflow:hidden;border:1px solid var(--rule);height:480px;position:relative}
+#route-map{width:100%;height:100%}
+.map-open-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 20px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;margin-bottom:12px;transition:background .2s;font-family:'Outfit',sans-serif}
+.map-open-btn:hover{background:var(--accent2)}
+.map-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.map-pin{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--card);border:1px solid var(--rule);border-radius:var(--rs);font-size:12px;color:var(--accent);text-decoration:none;font-weight:500;transition:all .2s}
+.map-pin:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.map-pin-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* EXPENSES */
+.exp-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.exp-tab{padding:7px 16px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--rule);background:var(--card);color:var(--ink2);transition:all .2s;font-weight:500}
+.exp-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.exp-table-wrap{background:var(--card);border-radius:var(--r);border:1px solid var(--rule);overflow:hidden}
+.exp-table{width:100%;border-collapse:collapse}
+.exp-table th{background:var(--accent);color:rgba(255,255,255,.8);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:12px 16px;text-align:left;font-weight:400;font-family:'DM Mono',monospace}
+.exp-table th:last-child,.exp-table td:last-child{text-align:right}
+.exp-table td{padding:11px 16px;font-size:13px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.exp-table tr:last-of-type td{border-bottom:none}
+.exp-table tr:hover td{background:#f7f5f2}
+.cat-badge{font-size:10px;padding:3px 8px;border-radius:5px;font-weight:600;letter-spacing:.3px}
+.cb-h{background:#e8eef8;color:#1a3a7a}.cb-t{background:#e8f3e8;color:#1a5a1a}
+.cb-e{background:#f0e8f8;color:#5a1a7a}.cb-f{background:#fff3e0;color:#7a4400}
+.cb-p{background:#fde8e8;color:#7a1a1a}.cb-o{background:#f0f0f0;color:#444}
+.exp-input{background:transparent;border:none;border-bottom:1px dashed var(--rule);width:100%;font-family:'DM Mono',monospace;font-size:12px;color:var(--ink);padding:2px 4px;text-align:right;cursor:pointer}
+.exp-input:focus{outline:none;border-bottom-color:var(--accent2);background:#f0f8fa}
+.exp-input-text{background:transparent;border:none;border-bottom:1px dashed transparent;width:100%;font-family:inherit;font-size:13px;color:var(--ink);padding:1px 2px;cursor:pointer}
+.exp-input-text:hover{border-bottom-color:var(--rule)}
+.exp-input-text:focus{outline:none;border-bottom:1px dashed var(--rule);background:#f0f8fa}
+.exp-add-row{padding:10px 16px;background:#f7f5f2;display:flex;gap:8px;align-items:center;border-top:1px solid var(--rule);flex-wrap:wrap}
+.exp-add-row input,.exp-add-row select{font-size:12px;padding:6px 10px;border:1px solid var(--rule);border-radius:var(--rs);background:#fff;font-family:inherit;color:var(--ink)}
+.exp-add-row input{flex:1;min-width:120px}
+.exp-add-btn{padding:7px 16px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);font-size:12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.exp-add-btn:hover{background:var(--accent2)}
+.exp-del{background:none;border:none;color:#bbb;cursor:pointer;font-size:14px;padding:2px 4px;border-radius:4px;transition:color .15s}
+.exp-del:hover{color:var(--red)}
+.exp-total-row td{background:#f0f5f8;font-weight:600;border-top:2px solid var(--rule)!important}
+.exp-total-row td:last-child{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--accent)}
+.exp-note{font-size:11px;color:var(--ink3);padding:10px 16px;background:#f7f5f2;border-top:1px solid var(--rule);font-style:italic}
+.day-summary{border-top:1px solid var(--rule);background:#f9f8f6;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.day-sum-item{text-align:center;padding:14px 16px}
+.day-sum-label{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;font-family:'DM Mono',monospace}
+.day-sum-val{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--accent)}
+
+/* TIPS */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tip-card{background:var(--card);border-radius:var(--r);border:1px solid var(--rule);padding:20px}
+.tip-icon-wrap{width:38px;height:38px;border-radius:var(--rs);background:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:18px}
+.tip-title{font-weight:600;font-size:14px;color:var(--accent);margin-bottom:6px}
+.tip-body{font-size:13px;color:var(--ink2);line-height:1.65}
+.tip-body a{color:var(--accent2);text-decoration:none}
+.tip-body a:hover{text-decoration:underline}
+
+footer{background:var(--accent);color:rgba(255,255,255,.45);text-align:center;padding:24px;font-size:11px;font-family:'DM Mono',monospace;letter-spacing:1px}
+
+@media(max-width:640px){
+  .hero{padding:40px 20px 0}
+  .hero-meta{flex-wrap:wrap}
+  .hero-meta-item{min-width:50%;border-right:none;border-bottom:1px solid rgba(255,255,255,.1)}
+  .main{padding:32px 20px 60px}
+  .nav{padding:0 16px}
+  .tl-item{grid-template-columns:56px 1px 1fr;padding:0 16px}
+  .day-header-bar{flex-direction:column;align-items:flex-start;gap:10px}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Solo Road Trip · England</div>
+    <h1>Cornwall &amp;<br><em>The South Coast</em></h1>
+    <p class="hero-sub">Nottingham → Southampton → Dorset → Plymouth → Cornwall</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><div class="hm-label">日期</div><div class="hm-val">7–10 <small>April 2025</small></div></div>
+      <div class="hero-meta-item"><div class="hm-label">天數</div><div class="hm-val">4 <small>days</small></div></div>
+      <div class="hero-meta-item"><div class="hm-label">景點</div><div class="hm-val">10 <small>stops</small></div></div>
+      <div class="hero-meta-item"><div class="hm-label">總車程</div><div class="hm-val">~550 <small>miles</small></div></div>
+    </div>
+  </div>
+  <div class="hero-wave"><svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0,30 C200,60 400,0 600,30 C800,60 1000,0 1200,30 L1200,60 L0,60 Z" fill="#faf9f7"/></svg></div>
+</div>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <nav class="nav">
+    <a href="#itinerary" class="active">行程</a>
+    <a href="#map">地圖</a>
+    <a href="#expenses">開支</a>
+    <a href="#tips">注意事項</a>
+  </nav>
+</div>
+
+<div class="main">
+
+<!-- ITINERARY -->
+<section class="section" id="itinerary">
+  <div class="sec-head">
+    <div class="sec-title">行程詳情</div>
+    <div class="sec-line"></div>
+    <div class="sec-tag">Day by Day</div>
+  </div>
+  <div class="day-grid">
+
+    <!-- DAY 1 -->
+    <div class="day-card">
+      <div class="day-header-bar">
+        <div class="day-header-left">
+          <div class="day-num-label">Day 01 · Tuesday 7 April</div>
+          <div class="day-title-big">啟程南下</div>
+          <div class="day-subtitle">Nottingham → Southampton</div>
+        </div>
+        <div class="day-drive-badge">🚗 ~3 hrs</div>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-time">早上</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Nottingham+city+centre" target="_blank">📍 Nottingham 出發</a> <a class="gmap-btn" href="https://maps.google.com/?q=Nottingham" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">建議 A453 → M42 → M40 → M3 路線。預早出發可避開早高峰，全程約 3 小時。</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">下午</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Southampton+City+Walls" target="_blank">🏰 Southampton City Walls</a> <a class="gmap-btn" href="https://maps.google.com/?q=Southampton+City+Walls" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">中世紀古城牆免費參觀，適合到達後散步放鬆。</div>
+            <div class="alert alert-tip"><span class="alert-icon">💡</span>或可選擇 SeaCity Museum（£10），介紹鐵達尼號出發的航運歷史，值得一看。</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">傍晚</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Premier+Inn+Southampton+City+Centre,+6+New+Rd" target="_blank">🏨 Premier Inn Southampton City Centre</a> <a class="gmap-btn" href="https://maps.google.com/?q=6+New+Rd+Southampton" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">6 New Rd, Southampton SO14 0AB · 0333 321 9006</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 2 -->
+    <div class="day-card">
+      <div class="day-header-bar">
+        <div class="day-header-left">
+          <div class="day-num-label">Day 02 · Wednesday 8 April</div>
+          <div class="day-title-big">Dorset 海岸美景</div>
+          <div class="day-subtitle">Durdle Door → Lulworth Cove → Plymouth</div>
+        </div>
+        <div class="day-drive-badge">🚗 ~3.5 hrs</div>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-time">早上</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Durdle+Door,+Wareham+BH20+5PU" target="_blank">🌊 Durdle Door</a> <a class="gmap-btn" href="https://maps.google.com/?q=Durdle+Door+BH20+5PU" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">Dorset 標誌性海蝕拱門，步行約 20 分鐘到海灘。日出後的側光最為壯觀。</div>
+            <div class="alert alert-warn"><span class="alert-icon">⚠️</span><span>旺季停車場 (BH20 5PU) 極快爆滿！建議 8am 前到達。停車費約 £12.40。步道無遮擋，記得防曬帶水。</span></div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">中午</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Lulworth+Cove,+Dorset" target="_blank">🏖️ Lulworth Cove — 午餐</a> <a class="gmap-btn" href="https://maps.google.com/?q=Lulworth+Cove+Dorset" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">距 Durdle Door 僅 10 分鐘，停車票可共用。村內有多間餐廳及咖啡室。</div>
+            <div class="alert alert-info"><span class="alert-icon">ℹ️</span>Lulworth Heritage Centre 免費入場，有侏羅紀海岸地質歷史介紹。</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">下午</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name">🚗 西行前往 Plymouth</div>
+            <div class="tl-desc">A31 → A35 → A38，車程約 2 小時 15 分。可在 Bridport 或 Axminster 中途休息。</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">傍晚</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=The+Barbican,+Plymouth" target="_blank">⚓ The Barbican 歷史區</a> <a class="gmap-btn" href="https://maps.google.com/?q=The+Barbican+Plymouth" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">16 世紀建築群、Mayflower 出發石碑（1620年），Sutton Harbour 黃昏景色絕美。</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">晚上</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=28+Sutton+Rd+Plymouth" target="_blank">🏨 Premier Inn Plymouth Sutton Harbour</a> <a class="gmap-btn" href="https://maps.google.com/?q=Premier+Inn+Plymouth+Sutton+Harbour" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">28 Sutton Rd, Plymouth PL4 0HT · 0333 321 1393 · 酒店旁有付費停車場</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 3 -->
+    <div class="day-card">
+      <div class="day-header-bar">
+        <div class="day-header-left">
+          <div class="day-num-label">Day 03 · Thursday 9 April</div>
+          <div class="day-title-big">康沃爾東部</div>
+          <div class="day-subtitle">Eden Project → St Michael's Mount → Hayle</div>
+        </div>
+        <div class="day-drive-badge">🚗 ~2 hrs</div>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-time">早上</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Eden+Project,+Bodelva,+Par+PL24+2SG" target="_blank">🌿 Eden Project</a> <a class="gmap-btn" href="https://maps.google.com/?q=Eden+Project+Cornwall" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">世界最大室內雨林及地中海生物圈，建議預留 3–4 小時。廢棄瓷土礦坑改建，景觀震撼。</div>
+            <div class="alert alert-warn"><span class="alert-icon">⚠️</span><span>必須提前網上預訂！成人票 £42。建議選 9:30am 場次。訂票：<a href="https://www.edenproject.com" target="_blank" style="color:#7a5000">edenproject.com</a></span></div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">下午</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=St+Michaels+Mount,+Marazion+TR17" target="_blank">🏰 St Michael's Mount</a> <a class="gmap-btn" href="https://maps.google.com/?q=St+Michaels+Mount+Marazion" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">12 世紀修道院城堡。潮退步行過古石堤，潮漲搭小船渡海（£2.80/人）。建議查好潮汐後決定前往時間，可與 Eden Project 對調順序。</div>
+            <div class="tide-card">
+              <div class="tide-head">🌊 4月9日（週四）潮汐參考 — Marazion</div>
+              <div class="tide-chips">
+                <span class="tide-chip t-low">⬇ 低潮 06:15 · 0.7m</span>
+                <span class="tide-chip t-high">⬆ 高潮 12:35 · 4.9m</span>
+                <span class="tide-chip t-low">⬇ 低潮 18:50 · 0.8m</span>
+                <span class="tide-chip t-high">⬆ 高潮 00:40 · 4.7m</span>
+              </div>
+              <div class="tide-note">💡 <strong>建議：</strong>下午 2–5pm 前後接近低潮，可步行過海堤登島。出發前確認最新資料：<a href="https://www.tidetimes.org.uk/marazion-tide-times" target="_blank">tidetimes.org.uk</a></div>
+            </div>
+            <div class="alert alert-info" style="margin-top:8px"><span class="alert-icon">ℹ️</span>National Trust 會員城堡入場免費，非會員城堡票另計。</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">傍晚</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Premier+Inn+Hayle,+Carwin+Rise,+Hayle+TR27+4PN" target="_blank">🏨 Premier Inn Hayle</a> <a class="gmap-btn" href="https://maps.google.com/?q=Carwin+Rise+Hayle+TR27" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">Carwin Rise, Hayle TR27 4PN · 0333 003 1713 · 免費停車。明日最西端行程的理想基地。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 4 -->
+    <div class="day-card">
+      <div class="day-header-bar">
+        <div class="day-header-left">
+          <div class="day-num-label">Day 04 · Friday 10 April</div>
+          <div class="day-title-big">康沃爾最西端</div>
+          <div class="day-subtitle">Mousehole → Minack Theatre → Land's End</div>
+        </div>
+        <div class="day-drive-badge">🚗 ~1 hr local</div>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-time">早上</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Mousehole+Harbour,+Penzance+TR19+6QG" target="_blank">🐟 Mousehole 漁村</a> <a class="gmap-btn" href="https://maps.google.com/?q=Mousehole+Harbour+Cornwall" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">Cornwall 最精緻漁村，石砌小屋、彩色漁船，宛如明信片。咖啡室 The Three Tees 極受好評。</div>
+            <div class="alert alert-warn"><span class="alert-icon">⚠️</span>村內街道極窄，停車位極少！建議 9am 前到達，停村口公共停車場後步行入村。</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">中午</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Minack+Theatre,+Porthcurno,+Penzance+TR19+6JU" target="_blank">🎭 The Minack Theatre</a> <a class="gmap-btn" href="https://maps.google.com/?q=Minack+Theatre+Porthcurno" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">峭壁上鑿出的露天劇場，俯瞰大西洋。即使無演出，場地本身及博物館已值得慕名而來。</div>
+            <div class="alert alert-warn"><span class="alert-icon">⚠️</span><span>必須提前網上訂票，約 £12/人。潮濕天氣石階濕滑，注意安全。訂票：<a href="https://www.minack.com" target="_blank" style="color:#7a5000">minack.com</a></span></div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">下午</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Land%27s+End,+Sennen,+Penzance+TR19+7AA" target="_blank">🌊 Land's End — 英國最西南端</a> <a class="gmap-btn" href="https://maps.google.com/?q=Lands+End+Cornwall" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">壯麗懸崖，大西洋一望無際。向西「下一站：New York — 3,147 miles」。商店營業 10am–4pm。</div>
+            <div class="alert alert-info"><span class="alert-icon">ℹ️</span>停車費 £5–7，先付款再入場（否則罰款 £100！）。路標拍照需另付 £10.99，自拍完全免費。</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">傍晚</div>
+          <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-body">
+            <div class="tl-name"><a href="https://maps.google.com/?q=Penzance+town+centre" target="_blank">🍽️ Penzance 晚餐 · 準備返程</a> <a class="gmap-btn" href="https://maps.google.com/?q=Penzance" target="_blank">Maps ↗</a></div>
+            <div class="tl-desc">享用最後一頓 Cornish 晚餐後啟程返回 Nottingham（~5 小時），或安排翌日返程。</div>
+            <div class="alert alert-tip"><span class="alert-icon">💡</span>推薦 The Tolcarne Inn 或 The Honey Pot，地道 Cornish 料理。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="section" id="map">
+  <div class="sec-head">
+    <div class="sec-title">路線地圖</div>
+    <div class="sec-line"></div>
+    <div class="sec-tag">Driving Route</div>
+  </div>
+  <a class="map-open-btn" href="https://www.google.com/maps/dir/Nottingham,UK/Southampton,UK/Durdle+Door,BH20+5PU/Lulworth+Cove,UK/Plymouth,UK/Eden+Project,Par+PL24+2SG/St+Michael%27s+Mount,Marazion+TR17/Mousehole,TR19+6QG/Minack+Theatre,TR19+6JU/Land%27s+End,TR19+7AA/" target="_blank">
+    🗺 在 Google Maps 開啟完整駕駛路線 ↗
+  </a>
+  <div class="map-box">
+    <div id="route-map"></div>
+  </div>
+  <div class="map-legend">
+    <a class="map-pin" href="https://maps.google.com/?q=Nottingham" target="_blank"><span class="map-pin-dot" style="background:#1d4b5e"></span>Nottingham</a>
+    <a class="map-pin" href="https://maps.google.com/?q=Southampton+City+Walls" target="_blank"><span class="map-pin-dot" style="background:#2d7d8a"></span>Southampton</a>
+    <a class="map-pin" href="https://maps.google.com/?q=Durdle+Door" target="_blank"><span class="map-pin-dot" style="background:#3a8888"></span>Durdle Door</a>
+    <a class="map-pin" href="https://maps.google.com/?q=Lulworth+Cove" target="_blank"><span class="map-pin-dot" style="background:#5bb8c4"></span>Lulworth Cove</a>
+    <a class="map-pin" href="https://maps.google.com/?q=Plymouth+Barbican" target="_blank"><span class="map-pin-dot" style="background:#4a6a8a"></span>Plymouth</a>
+    <a class="map-pin" href="https://maps.google.com/?q=Eden+Project+Cornwall" target="_blank"><span class="map-pin-dot" style="background:#2a7a3a"></span>Eden Project</a>
+    <a class="map-pin" href="https://maps.google.com/?q=St+Michaels+Mount" target="_blank"><span class="map-pin-dot" style="background:#b8893a"></span>St Michael's Mount</a>
+    <a class="map-pin" href="https://maps.google.com/?q=Mousehole+Cornwall" target="_blank"><span class="map-pin-dot" style="background:#e06040"></span>Mousehole</a>
+    <a class="map-pin" href="https://maps.google.com/?q=Minack+Theatre" target="_blank"><span class="map-pin-dot" style="background:#7a4a8a"></span>Minack Theatre</a>
+    <a class="map-pin" href="https://maps.google.com/?q=Lands+End+Cornwall" target="_blank"><span class="map-pin-dot" style="background:#1d4b5e"></span>Land's End</a>
+  </div>
+</section>
+
+<!-- EXPENSES -->
+<section class="section" id="expenses">
+  <div class="sec-head">
+    <div class="sec-title">每日開支表</div>
+    <div class="sec-line"></div>
+    <div class="sec-tag">Editable Budget</div>
+  </div>
+  <div class="exp-tabs" id="expTabs">
+    <div class="exp-tab active" onclick="showDay('all',this)">全部</div>
+    <div class="exp-tab" onclick="showDay('d1',this)">Day 1 — Southampton</div>
+    <div class="exp-tab" onclick="showDay('d2',this)">Day 2 — Dorset/Plymouth</div>
+    <div class="exp-tab" onclick="showDay('d3',this)">Day 3 — Cornwall East</div>
+    <div class="exp-tab" onclick="showDay('d4',this)">Day 4 — Far West</div>
+  </div>
+  <div class="exp-table-wrap">
+    <table class="exp-table">
+      <thead><tr>
+        <th style="width:36px"></th>
+        <th>項目</th>
+        <th>類別</th>
+        <th>日期</th>
+        <th>金額 (£)</th>
+      </tr></thead>
+      <tbody id="expBody"></tbody>
+      <tfoot><tr class="exp-total-row">
+        <td colspan="4" id="totalLabel">全部合計</td>
+        <td>£<span id="totalAmt">0</span></td>
+      </tr></tfoot>
+    </table>
+    <div class="exp-add-row">
+      <input type="text" id="newItem" placeholder="新增項目名稱...">
+      <select id="newCat">
+        <option value="cb-h">🏨 住宿</option>
+        <option value="cb-t">🚗 交通/油費</option>
+        <option value="cb-p">🅿️ 停車</option>
+        <option value="cb-e">🎟️ 門票</option>
+        <option value="cb-f">🍽️ 飲食</option>
+        <option value="cb-o">📦 其他</option>
+      </select>
+      <select id="newDay">
+        <option value="d1">Day 1</option>
+        <option value="d2">Day 2</option>
+        <option value="d3">Day 3</option>
+        <option value="d4">Day 4</option>
+      </select>
+      <input type="number" id="newAmt" placeholder="金額" style="width:90px;flex:none">
+      <button class="exp-add-btn" onclick="addRow()">+ 新增</button>
+    </div>
+    <div class="exp-note">💡 點擊欄位可直接修改文字或金額，按 × 刪除項目，金額自動加總。</div>
+    <div class="day-summary" id="daySummary"></div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section class="section" id="tips">
+  <div class="sec-head">
+    <div class="sec-title">注意事項</div>
+    <div class="sec-line"></div>
+    <div class="sec-tag">Essential Tips</div>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon-wrap">🎟️</div>
+      <div class="tip-title">預訂門票（必做）</div>
+      <div class="tip-body"><strong>Eden Project</strong> 及 <strong>Minack Theatre</strong> 必須提前網上預訂，旺季可能售罄。建議出發前 1–2 週訂好。<br><br>Eden Project：<a href="https://www.edenproject.com" target="_blank">edenproject.com</a><br>Minack Theatre：<a href="https://www.minack.com" target="_blank">minack.com</a></div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon-wrap">🌊</div>
+      <div class="tip-title">St Michael's Mount 潮汐攻略</div>
+      <div class="tip-body">低潮前後 3 小時可步行過石堤。潮漲時搭小船（£2.80/人，每 20 分鐘一班）。如早上退潮時間更好，建議與 Eden Project 對調順序。<br><br>查詢：<a href="https://www.tidetimes.org.uk/marazion-tide-times" target="_blank">tidetimes.org.uk</a></div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon-wrap">🚗</div>
+      <div class="tip-title">停車重點</div>
+      <div class="tip-body">🔹 <strong>Durdle Door</strong>：BH20 5PU，8am 前到，£12.40<br>🔹 <strong>Mousehole</strong>：村口停車場，村內幾乎無位<br>🔹 <strong>Land's End</strong>：先付費，否則罰款 £100<br>🔹 <strong>St Michael's Mount</strong>：停 Marazion 路邊免費位</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon-wrap">☀️</div>
+      <div class="tip-title">天氣與裝備</div>
+      <div class="tip-body">4 月天氣多變，Cornwall 沿海多風，即使晴天亦建議備薄外套及防水衣。Durdle Door 及 Land's End 路段崎嶇，建議穿防滑運動鞋或行山鞋。</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon-wrap">🏛️</div>
+      <div class="tip-title">National Trust 會員</div>
+      <div class="tip-body">持 National Trust 會員卡，St Michael's Mount 城堡入場免費。年費 £65，全年免費進入 500+ 景點，如計劃多次旅遊英格蘭非常划算。</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon-wrap">📱</div>
+      <div class="tip-title">實用連結</div>
+      <div class="tip-body">🌊 潮汐：<a href="https://www.tidetimes.org.uk/marazion-tide-times" target="_blank">tidetimes.org.uk</a><br>🌿 Eden：<a href="https://www.edenproject.com" target="_blank">edenproject.com</a><br>🎭 Minack：<a href="https://www.minack.com" target="_blank">minack.com</a><br>🏰 St Michael's：<a href="https://www.stmichaelsmount.co.uk" target="_blank">stmichaelsmount.co.uk</a><br>🌊 Land's End：<a href="https://landsend-landmark.co.uk" target="_blank">landsend-landmark.co.uk</a></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<footer>Cornwall Road Trip · April 2025 · Made with love ♡</footer>
+
+<!-- ── GOOGLE MAPS JS API (no key needed for basic map + polyline via encoded path) ── -->
+<script>
+/* ── EXPENSES ── */
+var expenses=[
+  {id:1,item:'Premier Inn Southampton',cat:'cb-h',catLabel:'🏨 住宿',day:'d1',amt:85},
+  {id:2,item:'油費 (Day 1)',cat:'cb-t',catLabel:'🚗 交通',day:'d1',amt:30},
+  {id:3,item:'SeaCity Museum (選)',cat:'cb-e',catLabel:'🎟️ 門票',day:'d1',amt:10},
+  {id:4,item:'餐飲 Day 1',cat:'cb-f',catLabel:'🍽️ 飲食',day:'d1',amt:25},
+  {id:5,item:'Premier Inn Plymouth',cat:'cb-h',catLabel:'🏨 住宿',day:'d2',amt:90},
+  {id:6,item:'油費 (Day 2)',cat:'cb-t',catLabel:'🚗 交通',day:'d2',amt:35},
+  {id:7,item:'Durdle Door 停車',cat:'cb-p',catLabel:'🅿️ 停車',day:'d2',amt:13},
+  {id:8,item:'餐飲 Day 2',cat:'cb-f',catLabel:'🍽️ 飲食',day:'d2',amt:30},
+  {id:9,item:'Premier Inn Hayle',cat:'cb-h',catLabel:'🏨 住宿',day:'d3',amt:85},
+  {id:10,item:'Eden Project 門票',cat:'cb-e',catLabel:'🎟️ 門票',day:'d3',amt:42},
+  {id:11,item:"St Michael's Mount 船費",cat:'cb-e',catLabel:'🎟️ 門票',day:'d3',amt:3},
+  {id:12,item:'油費 (Day 3)',cat:'cb-t',catLabel:'🚗 交通',day:'d3',amt:20},
+  {id:13,item:'餐飲 Day 3',cat:'cb-f',catLabel:'🍽️ 飲食',day:'d3',amt:30},
+  {id:14,item:'Minack Theatre 門票',cat:'cb-e',catLabel:'🎟️ 門票',day:'d4',amt:12},
+  {id:15,item:"Land's End 停車",cat:'cb-p',catLabel:'🅿️ 停車',day:'d4',amt:7},
+  {id:16,item:'油費 (Day 4 + 返程)',cat:'cb-t',catLabel:'🚗 交通',day:'d4',amt:60},
+  {id:17,item:'餐飲 Day 4',cat:'cb-f',catLabel:'🍽️ 飲食',day:'d4',amt:35},
+  {id:18,item:'手信/雜費',cat:'cb-o',catLabel:'📦 其他',day:'d4',amt:40}
+];
+var nextId=100,curDay='all';
+var dayNames={d1:'Day 1',d2:'Day 2',d3:'Day 3',d4:'Day 4'};
+
+function showDay(d,el){
+  curDay=d;
+  document.querySelectorAll('.exp-tab').forEach(function(t){t.classList.remove('active')});
+  el.classList.add('active');
+  render();
+}
+function render(){
+  var filtered=curDay==='all'?expenses:expenses.filter(function(e){return e.day===curDay});
+  var tbody=document.getElementById('expBody');
+  tbody.innerHTML='';
+  filtered.forEach(function(e){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td><button class="exp-del" onclick="delRow('+e.id+')">×</button></td>'+
+      '<td><input class="exp-input-text" value="'+e.item.replace(/"/g,'&quot;')+'" onchange="updateField('+e.id+",\\'item\\'"+',(this.value))"></td>'+
+      '<td><span class="cat-badge '+e.cat+'">'+e.catLabel+'</span></td>'+
+      '<td style="font-family:\'DM Mono\',monospace;font-size:11px;color:var(--ink3)">'+dayNames[e.day]+'</td>'+
+      '<td><input class="exp-input" type="number" value="'+e.amt+'" onchange="updateField('+e.id+",\\'amt\\'"+',parseFloat(this.value)||0)"></td>';
+    tbody.appendChild(tr);
+  });
+  var total=filtered.reduce(function(s,e){return s+e.amt},0);
+  document.getElementById('totalAmt').textContent=total.toFixed(0);
+  document.getElementById('totalLabel').textContent=(curDay==='all'?'全部合計':dayNames[curDay]+' 小計');
+  renderSummary();
+}
+function renderSummary(){
+  var s=document.getElementById('daySummary');
+  s.innerHTML='';
+  ['d1','d2','d3','d4'].forEach(function(d){
+    var t=expenses.filter(function(e){return e.day===d}).reduce(function(a,e){return a+e.amt},0);
+    var div=document.createElement('div');
+    div.className='day-sum-item';
+    div.innerHTML='<div class="day-sum-label">'+dayNames[d]+'</div><div class="day-sum-val">£'+t.toFixed(0)+'</div>';
+    s.appendChild(div);
+  });
+  var grand=expenses.reduce(function(a,e){return a+e.amt},0);
+  var tot=document.createElement('div');
+  tot.className='day-sum-item';
+  tot.style.cssText='background:var(--accent)';
+  tot.innerHTML='<div class="day-sum-label" style="color:rgba(255,255,255,.5)">總計</div><div class="day-sum-val" style="color:#fff">£'+grand.toFixed(0)+'</div>';
+  s.appendChild(tot);
+}
+function updateField(id,field,val){
+  var e=expenses.find(function(e){return e.id===id});
+  if(e)e[field]=val;
+  renderSummary();
+  var filtered=curDay==='all'?expenses:expenses.filter(function(e){return e.day===curDay});
+  document.getElementById('totalAmt').textContent=filtered.reduce(function(s,e){return s+e.amt},0).toFixed(0);
+}
+function delRow(id){expenses=expenses.filter(function(e){return e.id!==id});render();}
+function addRow(){
+  var item=document.getElementById('newItem').value.trim();
+  var amt=parseFloat(document.getElementById('newAmt').value)||0;
+  if(!item)return;
+  var catEl=document.getElementById('newCat');
+  expenses.push({id:nextId++,item:item,cat:catEl.value,catLabel:catEl.options[catEl.selectedIndex].text,day:document.getElementById('newDay').value,amt:amt});
+  document.getElementById('newItem').value='';document.getElementById('newAmt').value='';
+  render();
+}
+render();
+
+// Nav smooth scroll
+document.querySelectorAll('.nav a').forEach(function(a){
+  a.addEventListener('click',function(e){
+    e.preventDefault();
+    var t=document.querySelector(this.getAttribute('href'));
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+    document.querySelectorAll('.nav a').forEach(function(x){x.classList.remove('active')});
+    this.classList.add('active');
+  });
+});
+
+/* ── LEAFLET MAP (OpenStreetMap, no API key needed) ── */
+/* ── end expenses ── */
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  var stops=[
+    {name:'Nottingham',      lat:52.9548, lng:-1.1581, day:'出發',   gmaps:'https://maps.google.com/?q=Nottingham'},
+    {name:'Southampton',     lat:50.9097, lng:-1.4044, day:'Day 1',  gmaps:'https://maps.google.com/?q=Southampton+City+Walls'},
+    {name:'Durdle Door',     lat:50.6212, lng:-2.2768, day:'Day 2',  gmaps:'https://maps.google.com/?q=Durdle+Door+BH20+5PU'},
+    {name:'Lulworth Cove',   lat:50.6182, lng:-2.2470, day:'Day 2',  gmaps:'https://maps.google.com/?q=Lulworth+Cove+Dorset'},
+    {name:'Plymouth',        lat:50.3755, lng:-4.1427, day:'Day 2',  gmaps:'https://maps.google.com/?q=The+Barbican+Plymouth'},
+    {name:'Eden Project',    lat:50.3601, lng:-4.7447, day:'Day 3',  gmaps:'https://maps.google.com/?q=Eden+Project+Cornwall'},
+    {name:"St Michael's Mt", lat:50.1172, lng:-5.4778, day:'Day 3',  gmaps:"https://maps.google.com/?q=St+Michaels+Mount+Marazion"},
+    {name:'Mousehole',       lat:50.0828, lng:-5.5384, day:'Day 4',  gmaps:'https://maps.google.com/?q=Mousehole+Harbour+Cornwall'},
+    {name:'Minack Theatre',  lat:50.0408, lng:-5.6511, day:'Day 4',  gmaps:'https://maps.google.com/?q=Minack+Theatre+Porthcurno'},
+    {name:"Land's End",      lat:50.0657, lng:-5.7132, day:'Day 4',  gmaps:"https://maps.google.com/?q=Lands+End+Cornwall"}
+  ];
+
+  var map=L.map('route-map',{zoomControl:true,scrollWheelZoom:false}).setView([51.2,-3.4],7);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom:18
+  }).addTo(map);
+
+  /* Draw route polyline — real road coords approximated via key points */
+  var routeCoords=stops.map(function(s){return[s.lat,s.lng];});
+  L.polyline(routeCoords,{
+    color:'#1d4b5e',
+    weight:3,
+    opacity:.75,
+    dashArray:'6,4'
+  }).addTo(map);
+
+  /* Day colour bands */
+  var dayColors={'出發':'#1d4b5e','Day 1':'#2d7d8a','Day 2':'#3a8870','Day 3':'#b8893a','Day 4':'#c05a3a'};
+
+  stops.forEach(function(s,i){
+    var col=dayColors[s.day]||'#1d4b5e';
+    var isFirst=i===0, isLast=i===stops.length-1;
+    var size=isFirst||isLast?14:11;
+    var icon=L.divIcon({
+      className:'',
+      html:'<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+col+';border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></div>',
+      iconSize:[size,size],
+      iconAnchor:[size/2,size/2]
+    });
+    var marker=L.marker([s.lat,s.lng],{icon:icon}).addTo(map);
+    marker.bindPopup(
+      '<div style="font-family:Outfit,sans-serif;min-width:140px">'+
+      '<div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:'+col+';margin-bottom:3px;font-family:DM Mono,monospace">'+s.day+'</div>'+
+      '<div style="font-weight:600;font-size:14px;margin-bottom:6px">'+s.name+'</div>'+
+      '<a href="'+s.gmaps+'" target="_blank" style="font-size:11px;background:'+col+';color:#fff;padding:4px 10px;border-radius:10px;text-decoration:none">Google Maps ↗</a>'+
+      '</div>',
+      {maxWidth:200}
+    );
+  });
+
+  /* Number labels beside each stop */
+  stops.forEach(function(s,i){
+    L.marker([s.lat,s.lng],{
+      icon:L.divIcon({
+        className:'',
+        html:'<div style="font-family:DM Mono,monospace;font-size:9px;font-weight:600;color:#1d4b5e;white-space:nowrap;margin-left:10px;margin-top:-4px;text-shadow:0 0 3px #fff,0 0 3px #fff">'+(i+1)+' '+s.name+'</div>',
+        iconSize:[0,0],
+        iconAnchor:[0,0]
+      })
+    }).addTo(map);
+  });
+
+  /* Fit map to all markers with padding */
+  map.fitBounds(L.latLngBounds(routeCoords),{padding:[28,28]});
+})();
+</script>
+</body>
+</html>
